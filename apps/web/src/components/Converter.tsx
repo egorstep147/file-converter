@@ -203,6 +203,9 @@ export default function Converter({ slug, accept, multiple, ui }: Props) {
   const doneCount = states.filter((s) => s.status === 'done' || s.status === 'error').length;
   const canRun = files.length > 0 && !busy && !(slug === 'merge-pdf' && files.length < 2);
   const compareInputUrl = COMPARE_SLUGS.includes(slug) && results?.length === 1 && !results[0].error && results[0].outputs.length === 1 ? thumbUrls[0] : '';
+  const pickLabel = files.length === 0
+    ? (multiple ? ui.choose : ui.chooseOne)
+    : (multiple ? ui.addMore : ui.replaceFile);
 
   return (
     <div className="converter">
@@ -217,32 +220,35 @@ export default function Converter({ slug, accept, multiple, ui }: Props) {
           add(e.target.files);
           e.target.value = ''; // allow picking the same file again
         }}
-        hidden
+        className="file-input"
+        disabled={busy}
+        aria-label={pickLabel}
         data-testid="file-input"
       />
 
       {files.length === 0 ? (
-        <label htmlFor={inputId} className={`drop${over ? ' over' : ''}`} {...dragProps}>
-          <span className="drop-icon" aria-hidden="true">
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
-              <path d="M12 16V4m0 0-5 5m5-5 5 5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </span>
-          <span className="drop-title">{multiple ? ui.drop : ui.dropOne}</span>
-          <span className="drop-or">{ui.or}</span>
-          <span className="btn primary">{multiple ? ui.choose : ui.chooseOne}</span>
-          <span className="drop-paste">{ui.pasteHint}</span>
-          <span className="drop-privacy">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <div className="upload-panel">
+          <label htmlFor={inputId} className={`drop${over ? ' over' : ''}`} {...dragProps}>
+            <span className="drop-icon" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+                <path d="M12 16V4m0 0-5 5m5-5 5 5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </span>
+            <span className="drop-title">{multiple ? ui.drop : ui.dropOne}</span>
+            <span className="btn primary">{pickLabel}</span>
+            <span className="drop-paste">{ui.pasteHint}</span>
+          </label>
+          <p className="drop-privacy">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <rect x="5" y="11" width="14" height="10" rx="2" stroke="currentColor" strokeWidth="2" />
               <path d="M8 11V7a4 4 0 0 1 8 0v4" stroke="currentColor" strokeWidth="2" />
             </svg>
             <span>{ui.privacy}</span>
-          </span>
-        </label>
+          </p>
+        </div>
       ) : (
         <label htmlFor={inputId} className={`drop compact${over ? ' over' : ''}${busy ? ' off' : ''}`} {...dragProps} data-testid="add-more">
-          <span aria-hidden="true">＋</span> {multiple ? ui.addMore : ui.replaceFile}
+          <span aria-hidden="true">＋</span> {pickLabel}
         </label>
       )}
 

@@ -1,6 +1,6 @@
 ---
 import ToolCards from '../../components/ToolCards.astro';
-import { LANGS, t, type Lang } from '../../i18n';
+import { LANGS, t, toolPath, type Lang } from '../../i18n';
 import Base from '../../layouts/Base.astro';
 import { CATEGORIES, TOOLS } from '../../tools';
 
@@ -9,8 +9,13 @@ export function getStaticPaths() {
 }
 
 const lang = Astro.params.lang as Lang;
-const ui = t(lang).ui;
+const { ui, tools } = t(lang);
 const counts = Object.fromEntries(CATEGORIES.map((c) => [c, TOOLS.filter((x) => x.category === c).length]));
+const shortcuts = [
+  { slug: 'heic-to-jpg', from: 'HEIC', to: 'JPG' },
+  { slug: 'pdf-to-jpg', from: 'PDF', to: 'JPG' },
+  { slug: 'ogg-to-mp3', from: 'OGG', to: 'MP3' },
+] as const;
 const jsonLd = [
   {
     '@context': 'https://schema.org',
@@ -24,15 +29,29 @@ const jsonLd = [
 
 <Base lang={lang} title={ui.homeTitle} desc={ui.homeDesc} rest="" jsonLd={jsonLd}>
   <section class="hero home-hero">
-    <p class="privacy-pill">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <rect x="5" y="11" width="14" height="10" rx="2" stroke="currentColor" stroke-width="2" />
-        <path d="M8 11V7a4 4 0 0 1 8 0v4" stroke="currentColor" stroke-width="2" />
-      </svg>
-      <span>{ui.privacy}</span>
-    </p>
-    <h1>{ui.homeH1}</h1>
-    <p class="lead">{ui.homeIntro}</p>
+    <div class="home-intro">
+      <p class="privacy-pill">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="5" y="11" width="14" height="10" rx="2" stroke="currentColor" stroke-width="2" />
+          <path d="M8 11V7a4 4 0 0 1 8 0v4" stroke="currentColor" stroke-width="2" />
+        </svg>
+        <span>{ui.privacy}</span>
+      </p>
+      <h1>{ui.homeH1}</h1>
+      <p class="lead">{ui.tagline}</p>
+    </div>
+    <ul class="quick-tools" aria-label={ui.otherTools}>
+      {shortcuts.map(({ slug, from, to }) => (
+        <li>
+          <a href={toolPath(lang, slug)} aria-label={tools[slug].name}>
+            <span class="quick-formats" dir="ltr" aria-hidden="true"><span>{from}</span><span>→</span><strong>{to}</strong></span>
+            <span class="quick-arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+  <div class="catalog-controls">
     <div class="search-wrap">
       <svg class="search-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" />
@@ -42,7 +61,7 @@ const jsonLd = [
     </div>
     <div class="cat-chips" id="cat-chips" role="group" aria-label={ui.otherTools}>
       <button type="button" class="cat-chip active" data-cat="all" aria-pressed="true">
-        <span>All</span>
+        <span>{ui.toHome}</span>
         <span class="chip-count">{TOOLS.length}</span>
       </button>
       {CATEGORIES.map((cat) => (
@@ -52,7 +71,7 @@ const jsonLd = [
         </button>
       ))}
     </div>
-  </section>
+  </div>
   <div id="tools-grid">
     <ToolCards lang={lang} />
   </div>

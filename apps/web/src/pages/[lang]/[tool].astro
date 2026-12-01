@@ -47,8 +47,8 @@ const jsonLd = [
 
 <Base lang={lang} title={text.title} desc={text.desc} rest={`${tool.slug}/`} jsonLd={jsonLd}>
   <section class="hero tool-hero">
-    <nav class="tool-crumbs" aria-label="Breadcrumb">
-      <a class="back-link" href={homePath(lang)}>← {ui.toHome}</a>
+    <nav class="tool-crumbs" aria-label={ui.toHome}>
+      <a class="back-link" href={homePath(lang)}><span aria-hidden="true">←</span> {ui.toHome}</a>
       <span class="cat-tag" data-cat={tool.category}>{ui.categories[tool.category]}</span>
     </nav>
     <h1>{text.h1}</h1>
