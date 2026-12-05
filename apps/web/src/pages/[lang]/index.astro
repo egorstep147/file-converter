@@ -15,6 +15,8 @@ const shortcuts = [
   { slug: 'heic-to-jpg', from: 'HEIC', to: 'JPG' },
   { slug: 'pdf-to-jpg', from: 'PDF', to: 'JPG' },
   { slug: 'ogg-to-mp3', from: 'OGG', to: 'MP3' },
+  ...(lang === 'en' ? [{ slug: 'jpg-to-png', from: 'JPG', to: 'PNG' }] as const : []),
+  ...(lang === 'ru' ? [{ slug: 'compress-pdf' }] as const : []),
 ] as const;
 const jsonLd = [
   {
@@ -41,10 +43,12 @@ const jsonLd = [
       <p class="lead">{ui.tagline}</p>
     </div>
     <ul class="quick-tools" aria-label={ui.otherTools}>
-      {shortcuts.map(({ slug, from, to }) => (
+      {shortcuts.map((shortcut) => (
         <li>
-          <a href={toolPath(lang, slug)} aria-label={tools[slug].name}>
-            <span class="quick-formats" dir="ltr" aria-hidden="true"><span>{from}</span><span>→</span><strong>{to}</strong></span>
+          <a href={toolPath(lang, shortcut.slug)} aria-label={tools[shortcut.slug].name}>
+            {'from' in shortcut
+              ? <span class="quick-formats" dir="ltr" aria-hidden="true"><span>{shortcut.from}</span><span>→</span><strong>{shortcut.to}</strong></span>
+              : <span>{tools[shortcut.slug].name}</span>}
             <span class="quick-arrow" aria-hidden="true">↗</span>
           </a>
         </li>

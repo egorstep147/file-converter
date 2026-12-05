@@ -1,8 +1,9 @@
 ---
 import Converter from '../../components/Converter';
 import ToolCards from '../../components/ToolCards.astro';
-import { LANGS, homePath, t, type Lang } from '../../i18n';
+import { LANGS, homePath, t, toolPath, type Lang } from '../../i18n';
 import Base from '../../layouts/Base.astro';
+import { toolGuides } from '../../lib/tool-guides';
 import { TOOLS, type ToolSlug } from '../../tools';
 
 export function getStaticPaths() {
@@ -13,6 +14,7 @@ const lang = Astro.params.lang as Lang;
 const tool = TOOLS.find((x) => x.slug === Astro.params.tool)!;
 const d = t(lang);
 const text = d.tools[tool.slug as ToolSlug];
+const guide = toolGuides[lang]?.[tool.slug];
 const ui = d.ui;
 const faq: [string, string][] = [...text.faq, [ui.privacyQ, ui.privacyA]];
 const pageUrl = new URL(`/${lang}/${tool.slug}/`, Astro.site).href;
@@ -63,6 +65,19 @@ const jsonLd = [
       {ui.steps.map((s) => <li>{s}</li>)}
     </ol>
   </section>
+
+  {guide && (
+    <section class="info">
+      <h2>{guide.title}</h2>
+      {guide.points.map(({ title, text }) => (
+        <div>
+          <h3>{title}</h3>
+          <p>{text}</p>
+        </div>
+      ))}
+      <p><a href={toolPath(lang, guide.related)}>{d.tools[guide.related].name}</a></p>
+    </section>
+  )}
 
   <section class="info">
     <h2>{ui.faqTitle}</h2>
